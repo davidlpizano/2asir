@@ -1,15 +1,16 @@
 # Optativa
 
+[Volver al índice principal](../README.md)
+
 Esta sección recoge contenidos complementarios y recursos opcionales del curso.
 
 ## Contenidos
 
-- [Kubernetes](Kubernetes/README.md): fundamentos de contenedores y
-  orquestación.
-- [Git para principiantes](Git-para-principiantes/README.md): control de
-  versiones y trabajo con repositorios.
-- [Monitorización](Monitorizacion/README.md): procesos, memoria, disco, red y
-  visualización de métricas con Grafana.
+| Tema | Descripción |
+| --- | --- |
+| [Kubernetes](Kubernetes/README.md) | Fundamentos de contenedores, instalación con Minikube y orquestación básica (Pods, ReplicaSets y Deployments). |
+| [Git para principiantes](Git-para-principiantes/README.md) | Control de versiones, ramas, historial y trabajo con repositorios remotos. |
+| [Monitorización](Monitorizacion/README.md) | Seguimiento de procesos, memoria, disco, red y visualización de métricas con Prometheus y Grafana. |
 
 ## Objetivo
 

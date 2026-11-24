@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-tarea32
+  labels:
+    app: apache2
+spec:
+  containers:
+    - name: contenedor-tarea32
+      image: iesgn/test_web:latest
+      imagePullPolicy: Always

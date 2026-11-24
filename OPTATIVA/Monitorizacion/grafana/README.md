@@ -1,5 +1,7 @@
 # Monitorización con Prometheus y Grafana
 
+[← Volver a Monitorización](../README.md)
+
 Prometheus recopila y almacena métricas, mientras que Grafana permite
 consultarlas y representarlas mediante paneles.
 

@@ -1,5 +1,7 @@
 # 3. Añadir Prometheus como fuente de datos en Grafana
 
+[← Anterior: 2. Instalación de Grafana](instalacion-grafana.md) · [Índice](README.md)
+
 Después de instalar Prometheus y Grafana, configura Prometheus como fuente de
 datos para poder consultar sus métricas desde los paneles de Grafana.
 

@@ -1,0 +1,14 @@
+# Entornos locales de Vagrant y secretos generados
+.vagrant/
+.lab-secrets.json
+
+# Archivos temporales y de editores
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Caché de Python
+__pycache__/
+*.py[cod]

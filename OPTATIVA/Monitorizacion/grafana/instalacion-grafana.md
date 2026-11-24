@@ -1,5 +1,7 @@
 # 2. Instalación de Grafana
 
+[← Anterior: 1. Prometheus y Node Exporter](prometheus-node-exporter.md) · [Índice](README.md) · [Siguiente: 3. Fuente de datos →](prometheus-data-source.md)
+
 Grafana permite consultar las métricas de Prometheus y representarlas mediante
 paneles. Los pasos siguientes instalan Grafana en Debian o Ubuntu.
 
