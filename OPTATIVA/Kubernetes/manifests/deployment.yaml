@@ -1,8 +1,13 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nginx-deployment
+  name: deployment-nginx
+  labels:
+    app: nginx
 spec:
+  revisionHistoryLimit: 2
+  strategy:
+    type: RollingUpdate
   replicas: 2
   selector:
     matchLabels:
@@ -13,7 +18,8 @@ spec:
         app: nginx
     spec:
       containers:
-        - name: nginx
-          image: nginx:latest
+        - name: contenedor-nginx
+          image: nginx:1.26
           ports:
-            - containerPort: 80
+            - name: http
+              containerPort: 80

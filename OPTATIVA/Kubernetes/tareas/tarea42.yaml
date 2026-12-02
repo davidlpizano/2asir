@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset-tarea42
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tarea42
+  template:
+    metadata:
+      labels:
+        app: tarea42
+    spec:
+      containers:
+        - name: contenedor-tarea42
+          image: iesgn/test_web:latest
+          ports:
+            - containerPort: 80

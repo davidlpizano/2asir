@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-tarea53
+  labels:
+    app: web-versiones
+spec:
+  revisionHistoryLimit: 4
+  strategy:
+    type: RollingUpdate
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-versiones
+  template:
+    metadata:
+      labels:
+        app: web-versiones
+    spec:
+      containers:
+        - name: contenedor-tarea53
+          image: iesgn/test_web:version1
+          ports:
+            - name: http
+              containerPort: 80

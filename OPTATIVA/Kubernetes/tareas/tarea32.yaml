@@ -9,3 +9,5 @@ spec:
     - name: contenedor-tarea32
       image: iesgn/test_web:latest
       imagePullPolicy: Always
+      ports:
+        - containerPort: 80
