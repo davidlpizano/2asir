@@ -1,5 +1,7 @@
 # Procesos
 
+[← Volver a Monitorización](../README.md)
+
 En Linux, cada proceso en ejecución tiene un identificador (**PID**) y un estado.
 Los comandos `ps` y `top` permiten consultar los procesos y su actividad.
 

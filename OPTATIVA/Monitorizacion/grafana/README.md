@@ -2,11 +2,19 @@
 
 [← Volver a Monitorización](../README.md)
 
+![Arquitectura de monitorización con Prometheus y Grafana](../img/prometheus-grafana-arquitectura.svg)
+
 Prometheus recopila y almacena métricas, mientras que Grafana permite
-consultarlas y representarlas mediante paneles.
+consultarlas, diseñar paneles y configurar alertas.
 
 ## Índice
 
-1. [Instalación de Prometheus y Node Exporter](prometheus-node-exporter.md)
-2. [Instalación de Grafana](instalacion-grafana.md)
-3. [Añadir Prometheus como fuente de datos en Grafana](prometheus-data-source.md)
+- 0.- [Introducción a Prometheus y Grafana.](00-introduccion.md)
+- 1.- [Instalación de Prometheus](01-prometheus-node-exporter.md)
+- 2.- [Instalación de Grafana.](02-instalacion-grafana.md)
+- 3.- [Añadir Prometheus como Data Source.](03-prometheus-data-source.md)
+- 4.- [Monitorización de varios servidores.](04-varios-servidores.md) *(pendiente de capturas)*
+- 5.- [Estresando al servidor](05-panel-y-prueba-carga.md)
+- 6.- [Creación de consultas personalizadas y diseño de nuevos paneles.](06-consultas-y-paneles.md)
+- 7.- [Alertas con gmail.](07-alertas-gmail.md) *(pendiente de capturas)*
+- 8.- [Tarea: Monitorización de bases de datos mariadb](08-tarea-mariadb.md) *(pendiente de capturas)*

@@ -16,7 +16,7 @@ prácticas de laboratorio.
 | [Implantación de Aplicaciones Web (IAW)](IAW/README.md) | Servidores web, PHP, formularios, sesiones y acceso a bases de datos con PDO. | [PHP](IAW/tema2/README.md) · [PDO y SQL](IAW/tema3/README.md) |
 | [Servicios en Red](SERVICIOS-EN-RED/README.md) | DNS (BIND 9), DHCP (Kea HA), Apache, HTTPS y caché HTTP con Varnish. | [Lab DHCP Kea](SERVICIOS-EN-RED/dhcp-kea/README.md) · [Lab DNS](SERVICIOS-EN-RED/dns/README.md) · [Web + Varnish](SERVICIOS-EN-RED/servidores-web/README.md) |
 | [Seguridad y Alta Disponibilidad](SEGURIDAD-HA/README.md) | Seguridad de sistemas, cortafuegos, NAT y continuidad ante fallos. | [Cortafuegos y NAT con `nftables`](SEGURIDAD-HA/cortafuegos-nftables/README.md) |
-| [Optativa](OPTATIVA/README.md) | Contenedores, control de versiones y monitorización de sistemas. | [Kubernetes](OPTATIVA/Kubernetes/README.md) · [Chuleta Kubernetes](OPTATIVA/Kubernetes/chuleta.md) · [Grafana](OPTATIVA/Monitorizacion/grafana/README.md) · [Git](OPTATIVA/Git-para-principiantes/README.md) |
+| [Optativa](OPTATIVA/README.md) | Contenedores, control de versiones y monitorización de sistemas. | [Kubernetes](OPTATIVA/Kubernetes/README.md) · [Chuleta Kubernetes](OPTATIVA/Kubernetes/chuleta.md) · [Monitorización](OPTATIVA/Monitorizacion/README.md) · [Grafana](OPTATIVA/Monitorizacion/grafana/README.md) · [Git](OPTATIVA/Git-para-principiantes/README.md) |
 
 ## Chuletas y guías de consulta rápida
 

@@ -1,5 +1,7 @@
 # Memoria y disco
 
+[← Volver a Monitorización](../README.md)
+
 Linux ofrece herramientas sencillas para consultar el uso de la memoria RAM,
 la memoria de intercambio (**swap**) y el espacio disponible en los sistemas
 de archivos.

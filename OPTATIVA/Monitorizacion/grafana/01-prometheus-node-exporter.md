@@ -1,6 +1,6 @@
 # 1. Instalación de Prometheus y Node Exporter
 
-[← Volver al índice](README.md) · [Siguiente: 2. Instalación de Grafana →](instalacion-grafana.md)
+[← Anterior: 0. Introducción](00-introduccion.md) · [Índice](README.md) · [Siguiente: 2. Instalación de Grafana →](02-instalacion-grafana.md)
 
 Esta guía instala Prometheus y Node Exporter en Debian o Ubuntu. Node Exporter
 expone métricas del sistema para que Prometheus pueda recopilarlas.

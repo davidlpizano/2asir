@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" width="820" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitectura de monitorización con Prometheus y Grafana</title>
+  <desc id="desc">Flujo de métricas desde los nodos con Node Exporter y MariaDB Exporter hacia Prometheus, visualización en Grafana y envío de alertas por Gmail.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .card { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .prom { fill: #1e293b; stroke: #e6522c; stroke-width: 2; rx: 10; }
+      .graf { fill: #1e293b; stroke: #f59e0b; stroke-width: 2; rx: 10; }
+      .mail { fill: #1e293b; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .title { fill: #f8fafc; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; }
+      .sub { fill: #94a3b8; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; }
+      .tag { fill: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 600; }
+      .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .arrow-prom { stroke: #e6522c; stroke-width: 2; fill: none; marker-end: url(#arrowhead-prom); }
+      .arrow-graf { stroke: #f59e0b; stroke-width: 2; fill: none; marker-end: url(#arrowhead-graf); }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#64748b" />
+    </marker>
+    <marker id="arrowhead-prom" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#e6522c" />
+    </marker>
+    <marker id="arrowhead-graf" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#f59e0b" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="820" height="260" rx="12" />
+
+  <!-- Nodos / Exporters -->
+  <rect class="card" x="28" y="28" width="185" height="58" rx="8" />
+  <text class="title" x="44" y="51">Servidor 1 (monitoring)</text>
+  <text class="sub" x="44" y="70">node_exporter :9100</text>
+
+  <rect class="card" x="28" y="101" width="185" height="58" rx="8" />
+  <text class="title" x="44" y="124">Servidores adicionales</text>
+  <text class="sub" x="44" y="143">node_exporter :9100</text>
+
+  <rect class="card" x="28" y="174" width="185" height="58" rx="8" />
+  <text class="title" x="44" y="197">Base de datos MariaDB</text>
+  <text class="sub" x="44" y="216">mysqld_exporter :9104</text>
+
+  <!-- Prometheus -->
+  <rect class="prom" x="295" y="75" width="175" height="110" rx="10" />
+  <text class="title" x="338" y="106">Prometheus</text>
+  <text class="sub" x="338" y="127">Puerto :9090</text>
+  <text class="sub" x="315" y="149">Scrape + TSDB + PromQL</text>
+  <text class="sub" x="328" y="167">/etc/prometheus/</text>
+
+  <!-- Grafana -->
+  <rect class="graf" x="545" y="45" width="235" height="82" rx="10" />
+  <text class="title" x="568" y="74">Grafana OSS (:3000)</text>
+  <text class="sub" x="568" y="95">Data Source: Prometheus</text>
+  <text class="sub" x="568" y="113">Dashboards + Paneles PromQL</text>
+
+  <!-- Alertas Gmail -->
+  <rect class="mail" x="545" y="155" width="235" height="72" rx="10" />
+  <text class="title" x="568" y="183">Alertas (SMTP / Gmail)</text>
+  <text class="sub" x="568" y="203">Reglas de umbral + Contact Point</text>
+
+  <!-- Flechas -->
+  <path class="arrow" d="M 213 57 L 291 105" />
+  <path class="arrow" d="M 213 130 L 291 130" />
+  <path class="arrow" d="M 213 203 L 291 155" />
+
+  <text class="tag" x="225" y="118">pull</text>
+
+  <path class="arrow-prom" d="M 470 112 L 541 88" />
+  <text class="tag" x="480" y="88">PromQL</text>
+
+  <path class="arrow-graf" d="M 662 127 L 662 151" />
+  <text class="tag" x="672" y="144">Notify</text>
+</svg>

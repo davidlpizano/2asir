@@ -1,0 +1,70 @@
+# 7. Alertas con Gmail
+
+[← Anterior: 6. Consultas personalizadas y paneles](06-consultas-y-paneles.md) · [Índice](README.md) · [Siguiente: 8. Tarea MariaDB →](08-tarea-mariadb.md)
+
+Grafana incluye su propio motor de alertas (*Grafana Alerting*) capaz de evaluar
+consultas PromQL periódicamente y enviar notificaciones por correo electrónico
+cuando se supera un umbral.
+
+## 1. Preparar una contraseña de aplicación en Gmail
+
+Las cuentas de Google con verificación en dos pasos no permiten usar la
+contraseña habitual en clientes SMTP. Para que Grafana envíe correos:
+
+1. Accede a tu cuenta de Google > **Seguridad** > **Verificación en dos pasos** (debe estar activa).
+2. Entra en **Contraseñas de aplicaciones**, genera una nueva (por ejemplo, `Grafana`) y guarda el código de 16 caracteres sin espacios.
+
+## 2. Configurar SMTP en `/etc/grafana/grafana.ini`
+
+Edita el archivo de configuración de Grafana para habilitar el envío por SMTP:
+
+```bash
+sudo nano /etc/grafana/grafana.ini
+```
+
+Localiza la sección `[smtp]` y configúrala con tus datos (sustituyendo los
+valores de ejemplo por tu dirección real y la contraseña de aplicación):
+
+```ini
+[smtp]
+enabled = true
+host = smtp.gmail.com:587
+user = tu_correo@gmail.com
+password = CONTRASENA_DE_APLICACION
+skip_verify = false
+from_address = tu_correo@gmail.com
+from_name = Grafana
+```
+
+Reinicia Grafana y comprueba que el servicio arranca sin errores:
+
+```bash
+sudo systemctl restart grafana-server
+sudo systemctl status grafana-server
+```
+
+## 3. Crear el Contact Point en Grafana
+
+1. Ve a **Alerting > Contact points > Add contact point**.
+2. Asigna un nombre (por ejemplo, `Alertas Gmail`).
+3. En **Integration**, selecciona **Email** e introduce el correo destinatario en **Addresses**.
+4. Pulsa **Test** para enviar un correo de prueba y confirmar que llega a la bandeja de entrada.
+5. Pulsa **Save contact point**.
+
+## 4. Crear una regla de alerta (*Alert rule*)
+
+1. Ve a **Alerting > Alert rules > New alert rule**.
+2. Define la consulta PromQL a vigilar, por ejemplo uso de CPU superior al `80%`:
+   ```promql
+   100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100)
+   ```
+3. Configura la expresión de umbral (`IS ABOVE 80`) y el tiempo de evaluación (por ejemplo, evaluar cada `10s` durante `1m` en pruebas).
+4. En **Notifications**, selecciona el *Contact point* `Alertas Gmail`.
+5. Guarda la regla y provoca carga temporal con `stress-ng --cpu 2 --timeout 90s` para verificar el disparo de la alerta y la recepción del correo.
+
+## Evidencias y capturas
+
+> **Pendiente de adjuntar capturas del ejercicio realizado:**
+> - Prueba de envío del **Contact Point** en Grafana (*Test notification sent*).
+> - Regla de alerta en estado **Firing** tras generar carga.
+> - Correo recibido en Gmail con la notificación de la alerta.
