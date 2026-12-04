@@ -1,6 +1,0 @@
-[Unit]
-Description=Comprobacion de URLs web asir.lan (check_web.sh)
-
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c '/usr/local/bin/check_web.sh >> /var/log/check_web.log 2>&1'
