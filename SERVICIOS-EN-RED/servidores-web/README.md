@@ -43,10 +43,21 @@ Tarea RA3/
 │   ├── t6-02-goaccess.png
 │   ├── t6-03-incidencias-fail2ban.png
 │   └── t7-01-arquitectura-asir-lan.png
+├── docs/
+│   ├── 01-red-tunel-y-pki.md
+│   ├── 02-m1-apache-varnish-seguridad.md
+│   ├── 03-m2-nginx-haproxy-goaccess.md
+│   └── 04-pruebas-y-verificacion.md
 └── scripts/
     ├── setup-m1-web-apache.sh
     └── setup-m2-web-nginx.sh
 ```
+
+### Índice de documentación manual paso a paso (`docs/`)
+- [01 · Red de laboratorio, túnel L3 y PKI interna (`M1` y `M2`)](docs/01-red-tunel-y-pki.md)
+- [02 · Despliegue manual en `M1` (`web-apache`, Varnish, Fail2ban y `check-web`)](docs/02-m1-apache-varnish-seguridad.md)
+- [03 · Despliegue manual en `M2` (`web-nginx`, GoAccess y HAProxy)](docs/03-m2-nginx-haproxy-goaccess.md)
+- [04 · Pruebas y verificación desde `cliente` (`T1`–`T6`)](docs/04-pruebas-y-verificacion.md)
 
 ---
 
