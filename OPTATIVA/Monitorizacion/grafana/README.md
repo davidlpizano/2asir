@@ -17,4 +17,4 @@ consultarlas, diseñar paneles y configurar alertas.
 - 5.- [Estresando al servidor](05-panel-y-prueba-carga.md)
 - 6.- [Creación de consultas personalizadas y diseño de nuevos paneles.](06-consultas-y-paneles.md)
 - 7.- [Alertas con gmail.](07-alertas-gmail.md) *(pendiente de capturas)*
-- 8.- [Tarea: Monitorización de bases de datos mariadb](08-tarea-mariadb.md) *(pendiente de capturas)*
+- 8.- [Tarea: Monitorización de bases de datos mariadb](08-tarea-mariadb.md)

@@ -6,95 +6,198 @@ Para monitorizar un servidor **MariaDB** con Prometheus y Grafana se utiliza
 **`prometheus-mysqld-exporter`**, que consulta las variables de estado internas
 de la base de datos y las expone en formato Prometheus en el puerto `9104`.
 
-## 1. Instalar MariaDB (si no está instalada) y `prometheus-mysqld-exporter`
+## 1. Instalar y asegurar MariaDB
 
-En Debian o Ubuntu, instala el servidor MariaDB y el exportador oficial:
-
-```bash
-sudo apt update
-sudo apt install -y mariadb-server prometheus-mysqld-exporter
-sudo systemctl enable --now mariadb
-```
-
-## 2. Crear el usuario de monitorización en MariaDB
-
-Accede a la consola de MariaDB como administrador y crea un usuario específico
-con los permisos mínimos necesarios (`PROCESS`, `REPLICATION CLIENT` y `SELECT`
-sobre `performance_schema`):
+En la máquina Debian (`monitoring`, `172.26.2.53`) donde ya están instalados
+Prometheus y Grafana, instala el servidor MariaDB y ejecuta el asistente de
+aseguramiento:
 
 ```bash
-sudo mariadb
+apt update
+apt install -y mariadb-server
+systemctl enable --now mariadb
+mariadb-secure-installation
 ```
+
+![Ejecución de mariadb-secure-installation en monitoring](../img/mariadb-secure-installation.jpg)
+
+Accede a la consola de MariaDB (`mariadb`) y verifica los privilegios de `root`
+y los usuarios iniciales en la base de datos `mysql`:
 
 ```sql
-CREATE USER 'exporter'@'localhost' IDENTIFIED BY 'CAMBIA_ESTA_CLAVE'
-  WITH MAX_USER_CONNECTIONS 3;
-GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'localhost';
+USE mysql;
+SHOW GRANTS FOR 'root'@'localhost';
+SELECT user, host FROM user;
+```
+
+![Comprobación de privilegios de root@localhost en MariaDB](../img/mariadb-root-grants.png)
+
+![Listado de usuarios iniciales en MariaDB](../img/mariadb-usuarios-iniciales.png)
+
+## 2. Crear y verificar el usuario de monitorización en MariaDB
+
+Crea un usuario específico (`exporter`) con un máximo de `3` conexiones
+simultáneas y los permisos mínimos necesarios (`PROCESS`, `REPLICATION CLIENT`,
+`SELECT` y `SLAVE MONITOR`):
+
+```sql
+CREATE USER 'exporter'@'%' IDENTIFIED BY 'pass123' WITH MAX_USER_CONNECTIONS 3;
+GRANT PROCESS, REPLICATION CLIENT, SELECT ON *.* TO 'exporter'@'%';
+GRANT SLAVE MONITOR ON *.* TO 'exporter'@'%';
 FLUSH PRIVILEGES;
-EXIT;
 ```
 
-## 3. Configurar las credenciales del exportador
+![Creación del usuario exporter y asignación de privilegios en MariaDB](../img/mariadb-crear-usuario-exporter.png)
 
-Configura el archivo `/etc/.mysqld_exporter.cnf` (o la ruta que lea la unidad
-`prometheus-mysqld-exporter` en tu distribución) para que el exportador se
-autentique sin exponer la contraseña en la línea de comandos:
+Comprueba que el usuario aparece en `mysql.user` y revisa sus privilegios:
 
-```bash
-sudo tee /etc/.mysqld_exporter.cnf > /dev/null <<'EOF'
-[client]
-user=exporter
-password=CAMBIA_ESTA_CLAVE
-EOF
-sudo chown root:prometheus /etc/.mysqld_exporter.cnf
-sudo chmod 640 /etc/.mysqld_exporter.cnf
+```sql
+SELECT user, host FROM user;
+SHOW GRANTS FOR 'exporter'@'%';
 ```
 
-Comprueba en `/etc/default/prometheus-mysqld-exporter` que el parámetro apunta al
-archivo de configuración (`ARGS="--config.my-cnf=/etc/.mysqld_exporter.cnf"`) y
-reinicia el servicio:
+![Verificación del usuario exporter y sus permisos en MariaDB](../img/mariadb-exporter-grants.jpg)
+
+Prueba la conexión desde la terminal con el nuevo usuario para confirmar que
+autentica correctamente:
 
 ```bash
-sudo systemctl enable --now prometheus-mysqld-exporter
-sudo systemctl restart prometheus-mysqld-exporter
+mysql -u exporter -p
+```
+
+![Prueba de conexión exitosa con el usuario exporter en MariaDB](../img/mariadb-test-conexion-exporter.png)
+
+## 3. Instalar `prometheus-mysqld-exporter` y comprobar el estado inicial
+
+Instala el paquete oficial del exportador desde los repositorios de Debian:
+
+```bash
+apt install -y prometheus-mysqld-exporter
+```
+
+![Instalación del paquete prometheus-mysqld-exporter en Debian](../img/mariadb-instalar-mysqld-exporter.jpg)
+
+Al consultar el estado justo tras la instalación, el servicio aparece en estado
+**`failed`** (`Result: exit-code`) porque aún no tiene configurado el fichero de
+credenciales para conectarse a MariaDB:
+
+```bash
 systemctl status prometheus-mysqld-exporter
 ```
 
-Verifica que expone métricas de MySQL/MariaDB en el puerto `9104`:
+![Servicio prometheus-mysqld-exporter en estado failed antes de configurar credenciales](../img/mariadb-exporter-status-failed.jpg)
+
+Al listar los puertos en escucha con `ss -lntp`, se confirma que el puerto
+`9104` del exportador todavía no está abierto (únicamente escuchan `22`,
+`3306`, `9100`, `9090` y `3000`):
 
 ```bash
-curl -s http://localhost:9104/metrics | head -n 20
+ss -lntp
 ```
 
-## 4. Añadir el trabajo en Prometheus
+![Salida de ss -lntp sin el puerto 9104 en escucha](../img/mariadb-ss-sin-9104.png)
 
-En `/etc/prometheus/prometheus.yml`, añade un nuevo `job_name` bajo
-`scrape_configs`:
+## 4. Configurar las credenciales y arrancar el exportador
+
+Crea el directorio `/etc/mysqld_exporter/` y el fichero oculto `.my.cnf` con
+las credenciales del usuario `exporter`:
+
+```bash
+mkdir -p /etc/mysqld_exporter
+cd /etc/mysqld_exporter/
+nano .my.cnf
+```
+
+Contenido de `/etc/mysqld_exporter/.my.cnf`:
+
+```ini
+[client]
+user=exporter
+password=pass123
+```
+
+![Creación del directorio /etc/mysqld_exporter y fichero .my.cnf](../img/mariadb-crear-dir-my-cnf.png)
+
+![Contenido del fichero de credenciales /etc/mysqld_exporter/.my.cnf](../img/mariadb-my-cnf-contenido.png)
+
+Comprueba con qué usuario del sistema se ejecuta el servicio `systemd`, asigna
+la propiedad del fichero a `prometheus:prometheus` y restringe los permisos a
+`600` (`-rw-------`):
+
+```bash
+systemctl show prometheus-mysqld-exporter.service -p User -p Group
+chown prometheus:prometheus /etc/mysqld_exporter/.my.cnf
+chmod 600 /etc/mysqld_exporter/.my.cnf
+ls -la
+```
+
+![Comprobación del usuario del servicio y cambio de propietario de .my.cnf](../img/mariadb-chown-my-cnf.png)
+
+![Restricción de permisos con chmod 600 sobre .my.cnf](../img/mariadb-chmod-my-cnf.png)
+
+Edita `/etc/default/prometheus-mysqld-exporter` para indicar al demonio la ruta
+del fichero de credenciales mediante `--config.my-cnf`:
+
+```bash
+nano /etc/default/prometheus-mysqld-exporter
+```
+
+```ini
+ARGS="--config.my-cnf=/etc/mysqld_exporter/.my.cnf"
+```
+
+![Configuración de ARGS en /etc/default/prometheus-mysqld-exporter](../img/mariadb-default-exporter-args.png)
+
+Reinicia el servicio y verifica que pasa a estado **`active (running)`**:
+
+```bash
+systemctl restart prometheus-mysqld-exporter.service
+systemctl status prometheus-mysqld-exporter.service
+```
+
+![Servicio prometheus-mysqld-exporter en estado active (running)](../img/mariadb-exporter-status-running.jpg)
+
+Comprueba nuevamente con `ss -lntp` que el puerto `9104` ya está escuchando y
+verifica con `curl` que el exportador devuelve `mysql_up 1`:
+
+```bash
+ss -lntp
+curl -s localhost:9104/metrics | grep "^mysql_up"
+```
+
+![Puerto 9104 en escucha y métrica mysql_up 1 en localhost:9104/metrics](../img/mariadb-ss-9104-curl-metrics.png)
+
+## 5. Añadir el nuevo target en Prometheus
+
+Una vez confirmado el puerto `9104`, añade un nuevo `job_name` en
+`/etc/prometheus/prometheus.yml` bajo `scrape_configs`:
 
 ```yaml
-  - job_name: "mariadb"
+  - job_name: mariadb
     static_configs:
-      - targets: ["localhost:9104"]
+      - targets: ['172.26.2.53:9104']
+        labels:
+          instance: 'mariadb'
 ```
 
-Valida el YAML y reinicia Prometheus:
+![Configuración del nuevo job mariadb en prometheus.yml](../img/mariadb-prometheus-yml-target.png)
+
+Valida la sintaxis YAML, reinicia Prometheus y comprueba en
+`http://172.26.2.53:9090/targets` que el target `mariadb` aparece en estado
+**UP**:
 
 ```bash
-sudo yamllint /etc/prometheus/prometheus.yml
-sudo systemctl restart prometheus
+yamllint /etc/prometheus/prometheus.yml
+systemctl restart prometheus
 ```
 
-Comprueba en `http://localhost:9090/targets` que el trabajo `mariadb` aparece en
-estado **UP**.
+## 6. Visualizar métricas de MariaDB en Grafana
 
-## 5. Visualizar métricas de MariaDB en Grafana
+1. En Grafana (**Dashboards > New > Import**), importa un panel específico para
+   MySQL/MariaDB (por ejemplo **Galera/MariaDB - Overview** o los IDs **`7362`**
+   / **`14057`** de `grafana.com`) seleccionando la fuente de datos **prometheus**.
+2. Verifica en el dashboard el estado del servicio (**Service Status: UP**), el
+   tiempo de actividad (**Service Uptime**), las consultas por segundo
+   (**Current QPS**) y las conexiones (**Mysql Connections**).
 
-1. En Grafana (**Dashboards > New > Import**), importa un panel específico para MySQL/MariaDB (por ejemplo el ID **`7362`** o **`14057`** de `grafana.com`) seleccionando la fuente de datos **prometheus**.
-2. Comprueba métricas clave como conexiones activas (`mysql_global_status_threads_connected`), consultas por segundo (`rate(mysql_global_status_questions[1m])`), consultas lentas (`mysql_global_status_slow_queries`) y tiempo de actividad (`mysql_global_status_uptime`).
-
-## Evidencias y capturas
-
-> **Pendiente de adjuntar capturas del ejercicio realizado:**
-> - Estado activo de `prometheus-mysqld-exporter` y salida de métricas en `:9104/metrics`.
-> - Target `mariadb` en estado **UP** dentro de `http://localhost:9090/targets`.
-> - Panel de Grafana mostrando las métricas en tiempo real de MariaDB.
+![Dashboard Galera/MariaDB - Overview en Grafana mostrando métricas en tiempo real](../img/mariadb-grafana-dashboard.png)
