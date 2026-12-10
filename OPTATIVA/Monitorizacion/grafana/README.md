@@ -18,4 +18,4 @@ consultarlas, diseñar paneles y configurar alertas.
 - 6.- [Creación de consultas personalizadas y diseño de nuevos paneles.](06-consultas-y-paneles.md)
 - 7.- [Alertas con gmail.](07-alertas-gmail.md) *(pendiente de capturas)*
 - 8.- [Tarea: Monitorización de bases de datos mariadb](08-tarea-mariadb.md)
-- 9.- [Monitorización de un servidor web (Apache2)](09-monitorizacion-servidor-web.md) *(pendiente de capturas)*
+- 9.- [Monitorización de un servidor web (Apache2)](09-monitorizacion-servidor-web.md)

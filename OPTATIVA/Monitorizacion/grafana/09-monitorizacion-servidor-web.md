@@ -73,6 +73,10 @@ ss -lntp | grep 9117
 curl -s localhost:9117/metrics | grep "^apache_up"
 ```
 
+![Estado activo de apache2 y prometheus-apache-exporter, puertos 80 y 9117 en escucha y apache_up 1](../img/apache-exporter-status.png)
+
+![Métricas del exportador de Apache accesibles en 172.26.2.53:9117/metrics](../img/apache-exporter-metrics-web.png)
+
 ## 3. Añadir el target en Prometheus
 
 En `/etc/prometheus/prometheus.yml`, añade un nuevo `job_name` bajo
@@ -95,6 +99,8 @@ yamllint /etc/prometheus/prometheus.yml
 systemctl restart prometheus
 ```
 
+![Target apache en estado UP dentro de Prometheus Targets](../img/apache-prometheus-targets-up.png)
+
 ## 4. Visualizar métricas de Apache2 en Grafana
 
 1. En Grafana (**Dashboards > New > Import**), importa un dashboard específico
@@ -112,16 +118,14 @@ lanza una batería de peticiones concurrentes con `ab`:
 
 ```bash
 apt install -y apache2-utils
-ab -n 10000 -c 100 http://localhost/
+ab -n 30000 -c 100 http://localhost/
 ```
 
-Resultado verificado en `monitoring` (`172.26.2.53`):
-- `Complete requests: 10000` (`Failed requests: 0`) en `4.079 seconds` (`2451.74 req/s`).
-- En `http://localhost:9117/metrics`: `apache_up 1`, `apache_accesses_total 10003`, `apache_sent_kilobytes_total 107951` y `apache_workers{state="busy"} 1` / `apache_workers{state="idle"} 124`.
+![Resultados de ApacheBench con 30000 peticiones concurrentes y métricas actualizadas](../img/apache-ab-estres.png)
 
-## Evidencias y capturas
+En el dashboard **Apache Full** (ID `3894`) de Grafana se observa el pico
+inmediato durante la prueba de estrés: **Requests / Traffic** alcanza `912 req/s`
+y `10.1 MB/s`, **Average Response Time** sube a `3.86 ms` y se monitorizan en
+tiempo real los **Workers** (`74` *idle*, `1` *busy*) y las **Connections**:
 
-> **Verificado por CLI/API en `172.26.2.53` (pendiente de adjuntar capturas del navegador):**
-> - `apache2.service` (`Apache/2.4.72 (Debian)`) y `prometheus-apache-exporter.service` (`active (running)`) escuchando en los puertos `80` y `9117`.
-> - Target `apache` (`http://172.26.2.53:9117/metrics`) en estado **`up`** en `http://172.26.2.53:9090/targets`.
-> - Dashboard de Apache en Grafana (`http://172.26.2.53:3000`, por ejemplo ID `3894`) mostrando las métricas en tiempo real durante la prueba con `ab`.
+![Dashboard Apache Full en Grafana mostrando métricas en tiempo real y pico de carga](../img/apache-grafana-dashboard.png)
