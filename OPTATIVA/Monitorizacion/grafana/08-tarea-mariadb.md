@@ -205,3 +205,56 @@ systemctl restart prometheus
    (**Current QPS**) y las conexiones (**Mysql Connections**).
 
 ![Dashboard Galera/MariaDB - Overview en Grafana mostrando métricas en tiempo real](../img/mariadb-grafana-dashboard.png)
+
+## 7. Prueba de estrés en MariaDB con `mysqlslap`
+
+Para comprobar cómo reaccionan las métricas en Grafana bajo carga, crea una
+base de datos y una tabla de prueba con algunos registros:
+
+```sql
+CREATE DATABASE testdb;
+USE testdb;
+
+CREATE TABLE test_table (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  value INT NOT NULL
+);
+
+INSERT INTO test_table (name, value) VALUES ('Test1', 100), ('Test2', 200), ('Test3', 300);
+SELECT * FROM test_table;
+```
+
+![Creación de la base de datos testdb y tabla test_table en MariaDB](../img/mariadb-testdb-tabla.jpg)
+
+Instala el paquete `mariadb-client-compat` para disponer de la herramienta
+`mysqlslap`:
+
+```bash
+apt install -y mariadb-client-compat
+```
+
+![Instalación del paquete mariadb-client-compat en Debian](../img/mariadb-instalar-client-compat.png)
+
+Lanza la prueba de carga simulando `100` clientes concurrentes y `10`
+iteraciones ejecutando `SELECT * FROM test_table` sobre `testdb`:
+
+```bash
+mysqlslap --user=root \
+  --password=TU_CLAVE_ROOT \
+  --host=localhost \
+  --concurrency=100 \
+  --iterations=10 \
+  --query="SELECT * FROM test_table" \
+  --create-schema=testdb
+```
+
+![Ejecución de mysqlslap con 100 conexiones concurrentes sobre testdb](../img/mariadb-mysqlslap-estres.png)
+
+En el dashboard **MySQL Overview** de Grafana se observa el pico inmediato de
+actividad: **Current QPS** sube hasta `64.29`, **MySQL Connections** alcanza
+`79` conexiones simultáneas (`101` en *Max Used Connections*) y **MySQL Client
+Thread Activity** registra `79` *Peak Threads Connected* y `76` *Peak Threads
+Running*:
+
+![Dashboard MySQL Overview en Grafana durante la prueba de estrés con mysqlslap](../img/mariadb-grafana-stress.png)
