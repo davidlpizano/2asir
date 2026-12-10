@@ -26,6 +26,8 @@ a2enmod status
 systemctl reload apache2
 ```
 
+![Paquetes instalados y módulo status_module activo en Apache2](../img/apache-instalar-paquetes.png)
+
 Revisa `/etc/apache2/mods-enabled/status.conf` para confirmar que `Location /server-status`
 tiene `ExtendedStatus On` y permite el acceso desde `localhost` (o desde la IP
 donde ejecute el exportador):
@@ -41,11 +43,16 @@ donde ejecute el exportador):
 ```
 
 Verifica desde la terminal que `mod_status` responde en formato legible para el
-exportador:
+exportador. El parámetro `-s` (*silent*) oculta la barra de progreso de `curl`,
+y `?auto` indica a Apache que devuelva las estadísticas en **texto plano
+`clave: valor`** (en lugar de HTML) para que `prometheus-apache-exporter` pueda
+leerlas automáticamente:
 
 ```bash
 curl -s http://localhost/server-status?auto
 ```
+
+![Salida de curl -s http://localhost/server-status?auto en formato clave-valor](../img/apache-server-status-auto.png)
 
 ## 2. Instalar y configurar `prometheus-apache-exporter`
 
@@ -101,6 +108,8 @@ systemctl restart prometheus
 
 ![Target apache en estado UP dentro de Prometheus Targets](../img/apache-prometheus-targets-up.png)
 
+![Gráfica PromQL rate(apache_accesses_total[1m]) en Prometheus mostrando los picos de tráfico](../img/apache-prometheus-graph.png)
+
 ## 4. Visualizar métricas de Apache2 en Grafana
 
 1. En Grafana (**Dashboards > New > Import**), importa un dashboard específico
@@ -129,3 +138,5 @@ y `10.1 MB/s`, **Average Response Time** sube a `3.86 ms` y se monitorizan en
 tiempo real los **Workers** (`74` *idle*, `1` *busy*) y las **Connections**:
 
 ![Dashboard Apache Full en Grafana mostrando métricas en tiempo real y pico de carga](../img/apache-grafana-dashboard.png)
+
+![Vista de 15 minutos en Apache Full con picos en Workers y Connections tras las pruebas de carga](../img/apache-grafana-15m.png)
