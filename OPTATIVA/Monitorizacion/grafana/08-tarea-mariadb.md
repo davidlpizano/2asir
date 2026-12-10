@@ -1,6 +1,6 @@
 # 8. Tarea: Monitorización de bases de datos MariaDB
 
-[← Anterior: 7. Alertas con Gmail](07-alertas-gmail.md) · [Índice](README.md)
+[← Anterior: 7. Alertas con Gmail](07-alertas-gmail.md) · [Índice](README.md) · [Siguiente: 9. Monitorización de un servidor web →](09-monitorizacion-servidor-web.md)
 
 Para monitorizar un servidor **MariaDB** con Prometheus y Grafana se utiliza
 **`prometheus-mysqld-exporter`**, que consulta las variables de estado internas
