@@ -118,8 +118,6 @@ password=pass123
 
 ![Creación del directorio /etc/mysqld_exporter y fichero .my.cnf](../img/mariadb-crear-dir-my-cnf.png)
 
-![Contenido del fichero de credenciales /etc/mysqld_exporter/.my.cnf](../img/mariadb-my-cnf-contenido.png)
-
 Comprueba con qué usuario del sistema se ejecuta el servicio `systemd`, asigna
 la propiedad del fichero a `prometheus:prometheus` y restringe los permisos a
 `600` (`-rw-------`):
@@ -145,8 +143,6 @@ nano /etc/default/prometheus-mysqld-exporter
 ```ini
 ARGS="--config.my-cnf=/etc/mysqld_exporter/.my.cnf"
 ```
-
-![Configuración de ARGS en /etc/default/prometheus-mysqld-exporter](../img/mariadb-default-exporter-args.png)
 
 Reinicia el servicio y verifica que pasa a estado **`active (running)`**:
 
@@ -181,8 +177,6 @@ Una vez confirmado el puerto `9104`, añade un nuevo `job_name` en
         labels:
           instance: 'mariadb'
 ```
-
-![Configuración del nuevo job mariadb en prometheus.yml](../img/mariadb-prometheus-yml-target.png)
 
 Valida la sintaxis YAML, reinicia Prometheus y comprueba en
 `http://172.26.2.53:9090/targets` que el target `mariadb` aparece en estado
@@ -248,8 +242,6 @@ mysqlslap --user=root \
   --query="SELECT * FROM test_table" \
   --create-schema=testdb
 ```
-
-![Ejecución de mysqlslap con 100 conexiones concurrentes sobre testdb](../img/mariadb-mysqlslap-estres.png)
 
 En el dashboard **MySQL Overview** de Grafana se observa el pico inmediato de
 actividad: **Current QPS** sube hasta `64.29`, **MySQL Connections** alcanza
