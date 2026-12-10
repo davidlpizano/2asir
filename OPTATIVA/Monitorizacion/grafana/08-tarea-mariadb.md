@@ -167,6 +167,8 @@ curl -s localhost:9104/metrics | grep "^mysql_up"
 
 ![Puerto 9104 en escucha y métrica mysql_up 1 en localhost:9104/metrics](../img/mariadb-ss-9104-curl-metrics.png)
 
+![Métricas del exportador accesibles desde el navegador en 172.26.2.53:9104/metrics](../img/mariadb-exporter-metrics-web.png)
+
 ## 5. Añadir el nuevo target en Prometheus
 
 Una vez confirmado el puerto `9104`, añade un nuevo `job_name` en
@@ -190,6 +192,8 @@ Valida la sintaxis YAML, reinicia Prometheus y comprueba en
 yamllint /etc/prometheus/prometheus.yml
 systemctl restart prometheus
 ```
+
+![Target mariadb en estado UP dentro de Prometheus Targets](../img/mariadb-prometheus-targets-up.png)
 
 ## 6. Visualizar métricas de MariaDB en Grafana
 
