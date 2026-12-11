@@ -1,0 +1,117 @@
+name: CI - Revisiones Automáticas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Escaneo de secretos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ejecutar Gitleaks
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz -C /usr/local/bin gitleaks
+          gitleaks detect --source . --redact --verbose
+
+  validate-syntax:
+    name: Sintaxis y Linting (Shell, Python, JSON, YAML)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validar scripts Bash (bash -n y shellcheck)
+        run: |
+          set -e
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            bash -n "$file"
+            shellcheck --severity=error "$file"
+          done < <(find . -type f -name '*.sh' -not -path './.git/*' -print0)
+
+      - name: Validar sintaxis Python (py_compile)
+        run: |
+          set -e
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            python3 -m py_compile "$file"
+          done < <(find . -type f -name '*.py' -not -path './.git/*' -print0)
+
+      - name: Lint Python con Ruff
+        uses: astral-sh/ruff-action@v3
+
+      - name: Validar archivos JSON y YAML
+        run: |
+          python3 - <<'EOF'
+          import json
+          import pathlib
+          import sys
+
+          import yaml
+
+          root = pathlib.Path(".")
+          errors = 0
+
+          for path in sorted(root.rglob("*.json")):
+              if ".git" in path.parts:
+                  continue
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+                  print(f"JSON OK: {path}")
+              except Exception as exc:
+                  print(f"JSON ERROR: {path}: {exc}", file=sys.stderr)
+                  errors += 1
+
+          for pattern in ("*.yml", "*.yaml"):
+              for path in sorted(root.rglob(pattern)):
+                  if ".git" in path.parts:
+                      continue
+                  try:
+                      list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+                      print(f"YAML OK: {path}")
+                  except Exception as exc:
+                      print(f"YAML ERROR: {path}: {exc}", file=sys.stderr)
+                      errors += 1
+
+          sys.exit(1 if errors else 0)
+          EOF
+
+  validate-kubernetes:
+    name: Validar manifiestos Kubernetes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Instalar kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz -C /usr/local/bin kubeconform
+
+      - name: Validar YAML de Kubernetes
+        run: |
+          kubeconform -strict -summary OPTATIVA/Kubernetes/manifests OPTATIVA/Kubernetes/tareas
+
+  check-links:
+    name: Verificar enlaces locales e imágenes en Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Comprobar enlaces internos en Markdown
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress '**/*.md'
+          fail: true
