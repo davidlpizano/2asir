@@ -25,7 +25,7 @@ install -o bind -g bind -m 0640 "$CONFIG/zones/db.es.asir.lan" /var/lib/bind/db.
 
 named-checkconf
 named-checkzone es.asir.lan /var/lib/bind/db.es.asir.lan
-systemctl enable bind9 chrony
-systemctl restart bind9 chrony
+systemctl enable named chrony
+systemctl restart named chrony
 
 echo "nameserver 127.0.0.1" > /etc/resolv.conf

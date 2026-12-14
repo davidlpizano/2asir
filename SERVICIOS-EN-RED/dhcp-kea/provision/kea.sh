@@ -19,7 +19,7 @@ if [ -z "$IF_WAN" ] || [ -z "$IF_LAN" ]; then
     exit 1
 fi
 
-export IF_WAN VIP_WAN VIP_LAN STATE_KA PRIO_KA THIS_NAME GW_WAN
+export IF_WAN IF_LAN VIP_WAN VIP_LAN STATE_KA PRIO_KA THIS_NAME GW_WAN
 RENDER=/vagrant/provision/render-template.py
 CONFIG=/vagrant/config
 
@@ -35,6 +35,8 @@ systemctl enable keepalived
 systemctl restart keepalived
 
 python3 "$RENDER" "$CONFIG/kea-dhcp4.json.tmpl" /etc/kea/kea-dhcp4.conf
+chown root:_kea /etc/kea/kea-dhcp4.conf
+chmod 0640 /etc/kea/kea-dhcp4.conf
 kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
 systemctl enable kea-dhcp4-server kea-ctrl-agent
 systemctl restart kea-dhcp4-server kea-ctrl-agent

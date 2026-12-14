@@ -6,6 +6,8 @@
 
 ## Topología
 
+![Arquitectura DHCP Kea HA, Keepalived VRRP y nftables SNAT](../img/01-arquitectura-kea-ha.png)
+
 | Nodo | Función | WAN / puente | LAN `lan_asir` |
 |---|---|---:|---:|
 | `kea1` | Kea DHCP principal (`primary`), Keepalived (`MASTER`) y NAT | `172.26.30.203/16` | `192.168.10.2/24` |

@@ -13,7 +13,7 @@ if [ -z "$IF_LAN" ]; then
 fi
 
 dhclient -r "$IF_LAN" 2>/dev/null || true
-dhclient -v -H "portatil-ana" "$IF_LAN"
+dhclient -v "$IF_LAN"
 
 IF_NAT=$(ip -o -4 addr show | awk '$4 ~ /^10\.0\.2\./ {print $2; exit}')
 if [ -n "$IF_NAT" ]; then

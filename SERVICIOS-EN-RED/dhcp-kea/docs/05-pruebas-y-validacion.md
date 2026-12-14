@@ -25,6 +25,8 @@ ip -4 address
 
 En condiciones normales, ambas VIPs deben estar presentes en `kea1` (`MASTER`).
 
+![Servicios activos y VIPs VRRP en kea1 y kea2](../img/02-servicios-y-vips-kea1-kea2.png)
+
 ## 2. Validar el estado del hook HA
 
 En `kea1` o `kea2`, verifica que ambos peers escuchan en el puerto `8001` y
@@ -41,6 +43,8 @@ nodos:
 ```bash
 sudo cat /var/lib/kea/kea-leases4.csv
 ```
+
+![Estado Kea HA hot-standby, puerto 8001 y reglas SNAT nftables](../img/03-estado-ha-hot-standby.png)
 
 ## 3. Validar dirección DHCP y ruta en `cliente1`
 
@@ -61,11 +65,13 @@ Verifica:
 Para forzar una renovación DHCP desde `cliente1`:
 
 ```bash
-sudo dhclient -r enp0s8
-sudo dhclient -v -H portatil-ana enp0s8
+sudo dhclient -r eth1
+sudo dhclient -v eth1
 ```
 
-*(Sustituye `enp0s8` por el nombre real de tu interfaz LAN en `cliente1`.)*
+*(Sustituye `eth1` por el nombre real de tu interfaz LAN en `cliente1`. El cliente `dhclient` de ISC envía automáticamente el hostname del sistema configurado en `/etc/hostname`.)*
+
+![Proceso DORA en cliente1 y concesiones replicadas en kea1 y kea2](../img/04-concesion-dhcp-y-rutas-cliente1.png)
 
 ## 4. Validar conectividad a través del router virtual (NAT)
 
@@ -83,6 +89,8 @@ Si la red WAN configurada tiene salida a Internet:
 curl -I https://example.com
 ```
 
+![Pruebas de conectividad LAN y salida a Internet por SNAT desde cliente1](../img/05-conectividad-nat-cliente1.png)
+
 ## 5. Probar la conmutación por fallo (HA y Keepalived)
 
 Solo en una red aislada de laboratorio:
@@ -95,3 +103,5 @@ Solo en una red aislada de laboratorio:
    recibiendo IP y saliendo por `192.168.10.1`.
 4. Vuelve a arrancar `kea1` y verifica que recupera el rol `MASTER` en
    Keepalived y sincroniza el estado en Kea HA.
+
+![Failover real: caída de kea1 y toma de control de VIPs y DHCP por kea2](../img/06-failover-vrrp-y-kea-ha.png)

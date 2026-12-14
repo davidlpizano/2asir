@@ -25,6 +25,13 @@ una red interna aislada; **no es una configuración de producción**.
 .
 ├── Vagrantfile
 ├── README.md
+├── img/
+│   ├── 01-arquitectura-dns.png
+│   ├── 02-vagrant-status-y-red.png
+│   ├── 03-validacion-bind-dns1-dns2.png
+│   ├── 04-resolucion-directa-inversa-y-subdominio.png
+│   ├── 05-delegacion-y-recursion-es-asir-lan.png
+│   └── 06-transferencias-tsig-dns2.png
 ├── config/
 │   ├── named.conf.options.tmpl
 │   ├── named.conf.local.dns1.example
@@ -52,6 +59,22 @@ a cada nodo. Los scripts de `provision/` instalan y configuran BIND 9; las
 plantillas y ficheros de `config/` contienen las opciones, declaraciones de zona
 y registros DNS. Vagrant comparte el proyecto con las máquinas en `/vagrant`,
 desde donde los scripts leen esos ficheros.
+
+## Arquitectura y evidencias visuales (`img/`)
+
+![Arquitectura del laboratorio DNS](img/01-arquitectura-dns.png)
+
+| Despliegue y red (`vagrant status` / `cliente1`) | Validación BIND 9 (`dns1` y `dns2`) |
+| :---: | :---: |
+| ![Despliegue y red](img/02-vagrant-status-y-red.png) | ![Validación BIND 9](img/03-validacion-bind-dns1-dns2.png) |
+
+| Resolución directa, inversa y subdominio lógico | Delegación `es.asir.lan` y recursión |
+| :---: | :---: |
+| ![Resolución directa e inversa](img/04-resolucion-directa-inversa-y-subdominio.png) | ![Delegación y recursión](img/05-delegacion-y-recursion-es-asir-lan.png) |
+
+| Transferencias de zona TSIG en `dns2` |
+| :---: |
+| ![Transferencias TSIG](img/06-transferencias-tsig-dns2.png) |
 
 ## Recorrido recomendado
 

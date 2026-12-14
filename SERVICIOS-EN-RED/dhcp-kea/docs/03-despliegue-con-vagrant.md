@@ -78,6 +78,8 @@ predeterminada debe usar `192.168.10.1` y los DNS deben ser `1.1.1.1` y
 `9.9.9.9`. Después ejecuta las comprobaciones de
 [validación](05-pruebas-y-validacion.md).
 
+![Estado de Vagrant, servicios y VIPs VRRP en kea1 y kea2](../img/02-servicios-y-vips-kea1-kea2.png)
+
 ## 4. Operaciones frecuentes
 
 ```bash

@@ -47,6 +47,9 @@ servidor indicado. No copies secretos ficticios ni claves de otro entorno.
 
 4. Declara las zonas en `/etc/bind/named.conf.local` usando como referencia
    [`named.conf.local.dns1.example`](../config/named.conf.local.dns1.example).
+   Fíjate en la directiva `forwarders {};` dentro de `zone "asir.lan"`: anula
+   los reenviadores globales (`1.1.1.1`/`9.9.9.9`) para el espacio `asir.lan`
+   y permite que `dns1` siga la delegación `NS` de `es.asir.lan` hacia `dns2`.
 
 5. Instala los ficheros de zona en `/var/lib/bind/` con propietario `bind:bind`:
    - [`db.asir.lan`](../config/zones/db.asir.lan): zona padre, subdominio
@@ -64,8 +67,8 @@ servidor indicado. No copies secretos ficticios ni claves de otro entorno.
    Luego activa e inicia el servicio:
 
    ```bash
-   sudo systemctl enable --now bind9
-   sudo systemctl status bind9 --no-pager
+   sudo systemctl enable --now named
+   sudo systemctl status named --no-pager
    ```
 
 ## BIND en `dns2`
@@ -85,7 +88,7 @@ servidor indicado. No copies secretos ficticios ni claves de otro entorno.
    ```bash
    sudo named-checkconf
    sudo named-checkzone es.asir.lan /var/lib/bind/db.es.asir.lan
-   sudo systemctl enable --now bind9
+   sudo systemctl enable --now named
    ```
 
 Una zona esclava recién declarada necesita comunicarse con el maestro por

@@ -66,7 +66,10 @@ ejecutarse en el servidor indicado.
 ## Configuración de Kea DHCPv4 y HA
 
 1. Crea `/etc/kea/kea-dhcp4.conf` a partir de
-   [`kea-dhcp4.json.tmpl`](../config/kea-dhcp4.json.tmpl):
+   [`kea-dhcp4.json.tmpl`](../config/kea-dhcp4.json.tmpl) y asegúrate de que el
+   usuario `_kea` pueda leerlo (`sudo chown root:_kea /etc/kea/kea-dhcp4.conf && sudo chmod 0640 /etc/kea/kea-dhcp4.conf`):
+   - Mantén `"multi-threading": { "enable-multi-threading": true }` en `Dhcp4`
+     para que el hook HA abra su listener HTTP dedicado en el puerto `8001`.
    - Sustituye `@@IF_LAN@@` por la interfaz de la red `192.168.10.0/24`.
    - Sustituye `@@THIS_NAME@@` por `kea1` o `kea2` según el nodo.
    - Sustituye `@@VIP_LAN@@` por `192.168.10.1`.

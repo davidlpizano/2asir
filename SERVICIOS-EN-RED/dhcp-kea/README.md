@@ -27,6 +27,13 @@ interfaz puente a la red física del anfitrión.
 .
 ├── Vagrantfile
 ├── README.md
+├── img/
+│   ├── 01-arquitectura-kea-ha.png
+│   ├── 02-servicios-y-vips-kea1-kea2.png
+│   ├── 03-estado-ha-hot-standby.png
+│   ├── 04-concesion-dhcp-y-rutas-cliente1.png
+│   ├── 05-conectividad-nat-cliente1.png
+│   └── 06-failover-vrrp-y-kea-ha.png
 ├── config/
 │   ├── kea-dhcp4.json.tmpl
 │   ├── kea-fix-routes.sh.tmpl
@@ -51,6 +58,22 @@ a cada nodo. Los scripts de `provision/` instalan y configuran los servicios;
 las plantillas versionadas en `config/` contienen los ajustes de Kea,
 Keepalived, nftables y las rutas. Vagrant comparte el proyecto con las máquinas
 en `/vagrant`, desde donde los scripts leen esos ficheros.
+
+## Arquitectura y evidencias visuales (`img/`)
+
+![Arquitectura DHCP Kea HA y Keepalived](img/01-arquitectura-kea-ha.png)
+
+| Servicios y VIPs VRRP (`kea1` / `kea2`) | Estado Kea HA (`hot-standby`) y `nftables` |
+| :---: | :---: |
+| ![Servicios y VIPs](img/02-servicios-y-vips-kea1-kea2.png) | ![Kea HA y nftables](img/03-estado-ha-hot-standby.png) |
+
+| Proceso DORA en `cliente1` y leases sincronizados | Conectividad LAN y salida NAT |
+| :---: | :---: |
+| ![Concesión DHCP y leases](img/04-concesion-dhcp-y-rutas-cliente1.png) | ![Conectividad y NAT](img/05-conectividad-nat-cliente1.png) |
+
+| Conmutación por fallo (*failover*) VRRP + Kea HA |
+| :---: |
+| ![Failover VRRP y Kea HA](img/06-failover-vrrp-y-kea-ha.png) |
 
 ## Recorrido recomendado
 

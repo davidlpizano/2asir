@@ -6,6 +6,8 @@
 
 ## Topología
 
+![Arquitectura del laboratorio DNS con BIND 9](../img/01-arquitectura-dns.png)
+
 | Nodo | Función | LAN `lan_asir` |
 |---|---|---:|
 | `dns1` | BIND maestro de `asir.lan` y `10.168.192.in-addr.arpa` | `192.168.10.10/24` |

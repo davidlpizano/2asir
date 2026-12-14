@@ -29,9 +29,11 @@ sudo named-checkzone es.asir.lan /var/lib/bind/db.es.asir.lan
 Comprueba también los servicios:
 
 ```bash
-sudo systemctl is-active bind9
-sudo journalctl -u bind9 -n 50 --no-pager
+sudo systemctl is-active named chrony
+sudo journalctl -u named -n 50 --no-pager
 ```
+
+![Validación de sintaxis y estado de BIND 9 en dns1 y dns2](../img/03-validacion-bind-dns1-dns2.png)
 
 ## 2. Resolución directa e inversa en la zona padre
 
@@ -55,6 +57,8 @@ dig @192.168.10.10 www.virtual.asir.lan A
 Resultado esperado: `status: NOERROR`, indicador `aa` y dirección
 `192.168.10.60`. `dns1` es autoritativo porque el nombre forma parte de su zona
 padre.
+
+![Resolución directa, inversa y subdominio lógico desde cliente1](../img/04-resolucion-directa-inversa-y-subdominio.png)
 
 ## 4. Zona delegada consultada directamente
 
@@ -87,8 +91,11 @@ dig @192.168.10.10 www.es.asir.lan A
 
 Resultado esperado: `status: NOERROR` y dirección `192.168.10.70`. Normalmente
 la respuesta del resolver padre no lleva `aa`, dado que `dns1` ha resuelto a
-través de la autoridad delegada. Si falla, comprueba el corte NS en `dns1`, el
-servidor delegado y el camino de red entre ambos.
+través de la autoridad delegada. Si falla, comprueba el corte NS en `dns1`,
+que la zona `asir.lan` tenga `forwarders {};` para no desviar la consulta a los
+reenviadores externos, el servidor delegado y el camino de red entre ambos.
+
+![Consultas a la zona delegada es.asir.lan y resolución recursiva desde dns1](../img/05-delegacion-y-recursion-es-asir-lan.png)
 
 ## 7. Transferencias de zona hacia `dns2`
 
@@ -107,3 +114,5 @@ copia esclava:
 dig @192.168.10.11 impresora.asir.lan A
 dig @192.168.10.11 -x 192.168.10.10
 ```
+
+![Estado de zonas secundarias transferidas por TSIG en dns2 y consultas al esclavo](../img/06-transferencias-tsig-dns2.png)

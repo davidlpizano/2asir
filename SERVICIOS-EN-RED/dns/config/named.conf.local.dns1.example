@@ -5,6 +5,7 @@ zone "asir.lan" {
     file "/var/lib/bind/db.asir.lan";
     allow-transfer { key transfer-key; };
     also-notify { 192.168.10.11; };
+    forwarders {};
 };
 
 zone "10.168.192.in-addr.arpa" {

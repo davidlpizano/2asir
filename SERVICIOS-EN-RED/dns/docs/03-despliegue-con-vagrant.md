@@ -56,6 +56,8 @@ La IP en la red `lan_asir` debe ser `192.168.10.100/24` y `/etc/resolv.conf`
 debe apuntar a `192.168.10.10` y `192.168.10.11`. Después ejecuta las consultas
 de [validación](05-pruebas-y-validacion.md).
 
+![Estado de Vagrant y configuración de red en cliente1](../img/02-vagrant-status-y-red.png)
+
 ## 4. Operaciones frecuentes
 
 ```bash

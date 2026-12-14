@@ -1,5 +1,10 @@
 {
   "Dhcp4": {
+    "multi-threading": {
+      "enable-multi-threading": true,
+      "thread-pool-size": 2,
+      "packet-queue-size": 16
+    },
     "interfaces-config": { "interfaces": ["@@IF_LAN@@"] },
     "control-socket": {
       "socket-type": "unix",
@@ -35,7 +40,7 @@
               "heartbeat-delay": 10000,
               "max-response-delay": 30000,
               "max-ack-delay": 5000,
-              "max-unacked-clients": 3,
+              "max-unacked-clients": 0,
               "multi-threading": {
                 "enable-multi-threading": true,
                 "http-dedicated-listener": true,
