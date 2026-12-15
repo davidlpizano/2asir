@@ -1,0 +1,11 @@
+# /etc/crypttab (plantilla sanitizada — Práctica P9 LUKS2)
+# <target name>  <source device>                                     <key file>                                  <options>
+
+# Opción A: desbloqueo interactivo con passphrase en consola (Apartado 4.3)
+# datos_cifrados  UUID=9f3c7e1a-4b82-4d19-a6f0-2e5c8b71d403            none                                        luks,nofail
+
+# Opción B: desbloqueo automático con keyfile (Apartado 4.4)
+datos_cifrados    UUID=9f3c7e1a-4b82-4d19-a6f0-2e5c8b71d403            /etc/cryptsetup-keys.d/datos_cifrados.key   luks,nofail
+
+# Opción C (ampliación): desbloqueo automático sellado en TPM2 (PCR 7)
+# datos_cifrados  UUID=9f3c7e1a-4b82-4d19-a6f0-2e5c8b71d403            none                                        luks,nofail,tpm2-device=auto
