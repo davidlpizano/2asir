@@ -1,0 +1,45 @@
+# Plantilla sanitizada basada en vpnbook-fr231-tcp80.ovpn
+# Servidor: VPNBook FR231 (Gravelines, Francia - OVH SAS)
+# NOTA: Sustituir los bloques <ca>, <cert> y <key> por los del archivo original
+# descargado localmente. Nunca subir claves privadas reales a Git.
+
+client
+dev tun3
+proto tcp
+remote 5.196.64.231 80
+resolv-retry infinite
+nobind
+persist-key
+persist-tun
+
+# Autenticacion por usuario/contrasena (usuario: vpnbook)
+auth-user-pass
+auth-nocache
+
+# Cifrado moderno AEAD y autenticacion HMAC
+cipher AES-256-GCM
+data-ciphers AES-256-GCM:AES-128-GCM
+auth SHA256
+
+# Seguridad contra VORACLE (evitar comp-lzo)
+compress migrate
+allow-compression no
+
+# Enrutamiento y logs
+pull
+route-delay 2
+redirect-gateway def1
+verb 3
+mute 20
+
+# <ca>
+# ... pegar aqui el certificado de la CA del perfil .ovpn ...
+# </ca>
+#
+# <cert>
+# ... pegar aqui el certificado del cliente del perfil .ovpn ...
+# </cert>
+#
+# <key>
+# ... pegar aqui la clave privada del cliente (NUNCA subir a Git) ...
+# </key>
