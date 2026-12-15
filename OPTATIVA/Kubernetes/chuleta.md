@@ -55,6 +55,9 @@ kubectl delete pod/mi-pod        # Eliminar un pod por tipo y nombre
 | Abrir shell dentro del contenedor | `kubectl exec -it pod/<nombre> -- /bin/bash` (o `/bin/sh`) |
 | Ejecutar comando en un contenedor concreto | `kubectl exec pod/<nombre> -c <contenedor> -- <comando>` |
 | Reenviar un puerto local a Pod / RS / Deployment | `kubectl port-forward pod/<nombre> 8080:80` · `rs/<nombre> 8080:80` · `deployment/<nombre> 8080:80` |
+| Ver etiquetas de los pods | `kubectl get pods --show-labels` |
+| Ver esquema de un campo YAML | `kubectl explain pod.spec.containers` · `kubectl explain deployment.spec.strategy` |
+| Previsualizar cambios antes de aplicar | `kubectl diff -f fichero.yaml` |
 | Ver eventos recientes ordenados | `kubectl get events --sort-by=.metadata.creationTimestamp` |
 
 ## Escalado, anotaciones y actualizaciones (Deployments y ReplicaSets)
@@ -71,12 +74,23 @@ kubectl annotate deployment/deployment-nginx kubernetes.io/change-cause="Desplie
 kubectl set image deployment/deployment-nginx contenedor-nginx=nginx:1.27
 kubectl rollout status deployment/deployment-nginx
 
-# Ver historial y revertir (rollback)
+# Ver historial, detalle de una revisión y revertir (rollback)
 kubectl rollout history deployment/deployment-nginx
+kubectl rollout history deployment/deployment-nginx --revision=2
 kubectl rollout undo deployment/deployment-nginx
+kubectl rollout undo deployment/deployment-nginx --to-revision=1
 ```
 
 ## Diagnóstico rápido de errores frecuentes
+
+```mermaid
+flowchart LR
+    ERR["Pod con fallo"] --> GET["kubectl get pods -o wide"]
+    GET --> DESC["kubectl describe pod/<nombre><br/>(revisar Events)"]
+    DESC -->|ImagePull / Pending| FIX1["Corregir imagen, red o recursos"]
+    DESC -->|CrashLoopBackOff| LOGS["kubectl logs --previous pod/<nombre>"]
+    LOGS --> FIX2["Corregir comando, puerto o configuración"]
+```
 
 | Síntoma | Causa habitual | Cómo comprobarlo |
 | --- | --- | --- |
@@ -85,6 +99,9 @@ kubectl rollout undo deployment/deployment-nginx
 | `Pending` prolongado | Faltan recursos de CPU/RAM o no hay nodos `Ready`. | `kubectl describe pod/<nombre>` y `kubectl get nodes`. |
 | `CHANGE-CAUSE` aparece como `<none>` | No se anotó `kubernetes.io/change-cause` tras aplicar o actualizar el Deployment. | Ejecutar `kubectl annotate deployment/<nombre> kubernetes.io/change-cause="..."`. |
 | `the server doesn't have a resource type` | Se olvidó indicar el tipo de recurso en `kubectl delete <nombre>`. | Usar `kubectl delete pod <nombre>` o `kubectl delete pod/<nombre>`. |
+
+[![Ejemplo de diagnóstico con kubectl get events y documentación con kubectl explain](img/chuleta/01-diagnostico-events-explain.png)](img/chuleta/01-diagnostico-events-explain.png)
+*Figura C.1 — Uso práctico de `kubectl get events --sort-by=.metadata.creationTimestamp` para auditar eventos del clúster y `kubectl explain deployment.spec.strategy` para consultar la documentación integrada.*
 
 ---
 

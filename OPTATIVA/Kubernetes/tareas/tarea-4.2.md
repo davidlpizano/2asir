@@ -8,6 +8,28 @@ En esta práctica se despliega un **ReplicaSet** con 3 réplicas de la imagen `i
 
 Definimos el manifiesto [`tarea42.yaml`](tarea42.yaml) con nombres distintos para el ReplicaSet (`replicaset-tarea42`) y el contenedor (`contenedor-tarea42`), `replicas: 3` y etiqueta coincidente `app: tarea42`:
 
+```yaml
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: replicaset-tarea42
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tarea42
+  template:
+    metadata:
+      labels:
+        app: tarea42
+    spec:
+      containers:
+        - name: contenedor-tarea42
+          image: iesgn/test_web:latest
+          ports:
+            - containerPort: 80
+```
+
 ```bash
 kubectl apply -f tareas/tarea42.yaml
 kubectl get all
@@ -32,7 +54,16 @@ kubectl delete -f tareas/tarea42.yaml
 [![Prueba de tolerancia a fallos, escalado a 6 réplicas y borrado del ReplicaSet](../img/tareas/t42-02-rs-failover-scale6-delete.png)](../img/tareas/t42-02-rs-failover-scale6-delete.png)
 *Figura T4.2.2 — Autorrecuperación tras borrar un Pod, escalado dinámico a 6 réplicas y eliminación de `replicaset-tarea42`.*
 
-También puedes probar la aplicación web en cualquier momento mientras esté desplegada ejecutando `kubectl port-forward rs/replicaset-tarea42 8888:80`.
+## 3. Verificación en navegador mediante `port-forward`
+
+Mientras el ReplicaSet está desplegado, podemos comprobar que la aplicación responde correctamente redirigiendo el puerto local `8888` al puerto `80` del ReplicaSet (Kubernetes selecciona automáticamente uno de los Pods activos que coinciden con `app=tarea42`):
+
+```bash
+kubectl port-forward rs/replicaset-tarea42 8888:80
+```
+
+[![Acceso en el navegador a la aplicación servida por replicaset-tarea42 en localhost:8888](../img/tareas/t42-03-rs-navegador-8888.png)](../img/tareas/t42-03-rs-navegador-8888.png)
+*Figura T4.2.3 — Página web de `iesgn/test_web:latest` accesible en `http://localhost:8888` a través de `rs/replicaset-tarea42`.*
 
 ## Entrega solicitada
 

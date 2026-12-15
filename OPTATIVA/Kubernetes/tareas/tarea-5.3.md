@@ -6,7 +6,35 @@ En esta actividad se simula el ciclo de publicación real de una aplicación web
 
 ## 1. Despliegue de `version1` y actualización a `version2`
 
-Partimos de [`tarea53.yaml`](tarea53.yaml) (`iesgn/test_web:version1`), anotamos la revisión inicial y actualizamos después a `version2`:
+Partimos de [`tarea53.yaml`](tarea53.yaml) (`iesgn/test_web:version1` con `revisionHistoryLimit: 4` para conservar todo el historial del ejercicio), anotamos la revisión inicial y actualizamos después a `version2`:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-tarea53
+  labels:
+    app: web-versiones
+spec:
+  revisionHistoryLimit: 4
+  strategy:
+    type: RollingUpdate
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-versiones
+  template:
+    metadata:
+      labels:
+        app: web-versiones
+    spec:
+      containers:
+        - name: contenedor-tarea53
+          image: iesgn/test_web:version1
+          ports:
+            - name: http
+              containerPort: 80
+```
 
 ```bash
 kubectl apply -f tareas/tarea53.yaml
@@ -49,6 +77,14 @@ kubectl delete -f tareas/tarea53.yaml
 
 [![Historial de revisiones y rollback de version3 a version2](../img/tareas/t53-03-rollout-history-undo-v2.png)](../img/tareas/t53-03-rollout-history-undo-v2.png)
 *Figura T5.3.3 — Historial antes y después de `kubectl rollout undo`, confirmando el retorno a `iesgn/test_web:version2`.*
+
+> [!NOTE]
+> Al revertir, Kubernetes reutiliza el ReplicaSet antiguo de `version2` y **re-numera** esa revisión como la última del historial (pasa de revisión `2` a revisión `4`), de modo que siempre queda constancia cronológica de la operación.
+
+Finalmente, comprobamos de nuevo en el navegador (`http://localhost:8082`) que la hoja de estilos y el contenido de `Versión 2` vuelven a mostrarse correctamente:
+
+[![Navegador restaurado en test_web version2 tras el rollback](../img/tareas/t53-04-rollback-rs-navegador-v2.png)](../img/tareas/t53-04-rollback-rs-navegador-v2.png)
+*Figura T5.3.4 — Confirmación visual en el navegador de que el *rollback* ha restaurado `iesgn/test_web:version2` sin errores de CSS.*
 
 ## Entrega solicitada
 

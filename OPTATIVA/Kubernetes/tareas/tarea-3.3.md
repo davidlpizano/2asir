@@ -6,9 +6,40 @@ Un **Pod multicontenedor** agrupa varios contenedores que comparten red (`localh
 
 En [`pod_multicontenedor.yaml`](pod_multicontenedor.yaml) se definen:
 
-- **Volumen `html` (`emptyDir`):** directorio compartido entre ambos contenedores.
-- **`contenedor1` (`nginx`):** monta `html` en `/usr/share/nginx/html` para servir la web.
-- **`contenedor2` (`debian`):** monta `html` en `/html` y añade la fecha actual a `/html/index.html` cada segundo.
+- **Volumen `html` (`emptyDir`):** directorio temporal compartido en memoria/disco del nodo mientras exista el Pod.
+- **`contenedor1` (`nginx`):** monta `html` en `/usr/share/nginx/html` para servir la web en el puerto `80`.
+- **`contenedor2` (`debian`):** monta `html` en `/html` y añade la fecha actual a `/html/index.html` cada segundo mediante un bucle `while true`.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-multicontenedor
+spec:
+  volumes:
+    - name: html
+      emptyDir: {}
+  containers:
+    - name: contenedor1
+      image: nginx
+      volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+    - name: contenedor2
+      image: debian
+      volumeMounts:
+        - name: html
+          mountPath: /html
+      command: ["/bin/sh", "-c"]
+      args:
+        - while true; do
+            date >> /html/index.html;
+            sleep 1;
+          done
+```
+
+> [!NOTE]
+> Como `contenedor2` redirige su salida estándar directamente al fichero `/html/index.html` (`>>`), el comando `kubectl logs pod/pod-multicontenedor -c contenedor2` no devolverá texto. La verificación correcta consiste en leer el fichero compartido con `kubectl exec ... -c`.
 
 ## 1. Despliegue y lectura del archivo compartido en ambos contenedores
 
