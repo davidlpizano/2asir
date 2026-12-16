@@ -1,6 +1,6 @@
 # Extra · Copias de seguridad diarias en servidor NAS (Rclone + Restic)
 
-Documentación de un caso real en producción sobre un servidor NAS Linux (`NAS-DAVID`, UGOS) donde **Rclone** actúa como capa de transporte hacia **Google Drive** para copias de seguridad cifradas y deduplicadas con **Restic**, incluyendo el diagnóstico y resolución de una caducidad real de token OAuth 2.0 en un entorno sin interfaz gráfica (*headless*).
+Documentación de un caso real en producción sobre un **servidor NAS Linux** donde **Rclone** actúa como capa de transporte hacia **Google Drive** para copias de seguridad cifradas y deduplicadas con **Restic**, incluyendo el diagnóstico y resolución de una caducidad real de token OAuth 2.0 en un entorno sin interfaz gráfica (*headless*).
 
 ---
 
@@ -12,10 +12,10 @@ En lugar de subir archivos sueltos sin cifrar a Google Drive, combinamos dos her
 
 ```mermaid
 flowchart LR
-    A["Cron diario (08:00)"] --> B["backup-volume2.sh"]
+    A["Cron diario (08:00)"] --> B["backup-nas.sh"]
     B --> C["Restic (cifrado + deduplicación)"]
     C -->|"rclone serve restic --stdio"| D["Rclone (remoto gdrive:)"]
-    D -->|"Google Drive API (OAuth 2.0)"| E["Google Drive: Backups/NAS-volume2"]
+    D -->|"Google Drive API (OAuth 2.0)"| E["Google Drive: Backups/servidor-nas"]
 ```
 
 ---
@@ -25,23 +25,23 @@ flowchart LR
 La tarea se ejecuta cada día a las **08:00** desde el `crontab` de `root`:
 
 ```cron
-0 8 * * * /usr/local/bin/backup-volume2.sh >> /var/log/backup-volume2.log 2>&1
+0 8 * * * /usr/local/bin/backup-nas.sh >> /var/log/backup-nas.log 2>&1
 ```
 
-Contenido de `/usr/local/bin/backup-volume2.sh`:
+Contenido de `/usr/local/bin/backup-nas.sh`:
 
 ```bash
 #!/bin/bash
-export RESTIC_REPOSITORY="rclone:gdrive:Backups/NAS-volume2"
+export RESTIC_REPOSITORY="rclone:gdrive:Backups/servidor-nas"
 export RESTIC_PASSWORD_FILE="/etc/restic/password"
 export RESTIC_PROGRESS_FPS=0.1
 
 echo "=== Inicio backup $(date) ==="
 
-restic backup /volume2/docker /volume2/@docker/volumes \
+restic backup /srv/docker /var/lib/docker/volumes \
   --pack-size 64 \
   --option rclone.args="serve restic --stdio --drive-chunk-size 64M --tpslimit 4" \
-  --exclude="/volume2/docker/#recycle/**" \
+  --exclude="/srv/docker/#recycle/**" \
   --exclude="**/cache/**" \
   --exclude="**/Cache/**" \
   --exclude="**/transcodes/**" \
@@ -66,10 +66,10 @@ echo "=== Fin backup $(date) ==="
 
 ## 3. Incidencia real: caducidad del token OAuth (`invalid_grant`)
 
-Al revisar `/var/log/backup-volume2.log`, detectamos que las copias diarias llevaban casi un mes fallando con el siguiente error:
+Al revisar `/var/log/backup-nas.log`, detectamos que las copias diarias llevaban casi un mes fallando con el siguiente error:
 
 ```text
-Failed to create file system for "gdrive:Backups/NAS-volume2":
+Failed to create file system for "gdrive:Backups/servidor-nas":
 couldn't fetch token - maybe it has expired? - refresh with "rclone config reconnect gdrive:":
 oauth2: cannot fetch token: 400 Bad Request
 Response: {
@@ -117,25 +117,25 @@ Para confirmar que el backup no solo termina sin errores sino que es **efectivam
    ```
 2. **Lanzar copia y verificar snapshot nuevo**:
    ```bash
-   sudo /usr/local/bin/backup-volume2.sh
-   sudo env RESTIC_REPOSITORY="rclone:gdrive:Backups/NAS-volume2" \
+   sudo /usr/local/bin/backup-nas.sh
+   sudo env RESTIC_REPOSITORY="rclone:gdrive:Backups/servidor-nas" \
      RESTIC_PASSWORD_FILE="/etc/restic/password" \
      restic snapshots --latest 3
    ```
    Resultado real obtenido: `55.790` archivos (`8,465 GiB`) respaldados con `0 errors` en ~2 min 36 s, dejando **7 snapshots** (`7,216 GiB` tras deduplicación y `prune`).
 3. **Verificación de integridad estructural del repositorio**:
    ```bash
-   sudo env RESTIC_REPOSITORY="rclone:gdrive:Backups/NAS-volume2" \
+   sudo env RESTIC_REPOSITORY="rclone:gdrive:Backups/servidor-nas" \
      RESTIC_PASSWORD_FILE="/etc/restic/password" \
      restic check
    ```
    Resultado: `7 / 7 snapshots` verificados → `no errors were found`.
 4. **Prueba real de descarga, descifrado y comparación SHA-256**:
    ```bash
-   REMOTE_SHA=$(sudo env RESTIC_REPOSITORY="rclone:gdrive:Backups/NAS-volume2" \
+   REMOTE_SHA=$(sudo env RESTIC_REPOSITORY="rclone:gdrive:Backups/servidor-nas" \
      RESTIC_PASSWORD_FILE="/etc/restic/password" \
-     restic dump latest /volume2/docker/dlplab-web/nginx.conf | sha256sum | awk '{print $1}')
-   LOCAL_SHA=$(sha256sum /volume2/docker/dlplab-web/nginx.conf | awk '{print $1}')
+     restic dump latest /srv/docker/webapp/nginx.conf | sha256sum | awk '{print $1}')
+   LOCAL_SHA=$(sha256sum /srv/docker/webapp/nginx.conf | awk '{print $1}')
    [ "$REMOTE_SHA" = "$LOCAL_SHA" ] && echo "RESTORE_MATCH=OK"
    ```
    El hash SHA-256 del archivo descargado y descifrado desde Google Drive coincidió bit a bit con el archivo original en disco (`RESTORE_MATCH=OK`).
