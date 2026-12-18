@@ -142,4 +142,4 @@ Para confirmar que el backup no solo termina sin errores sino que es **efectivam
 
 ---
 
-[← Anterior: Dropbox](dropbox.md) | [Volver al README principal](../README.md)
+[← Anterior: Cifrado, publicación y automatización](cifrado-publicacion-automatizacion.md) | [Volver al README principal](../README.md)

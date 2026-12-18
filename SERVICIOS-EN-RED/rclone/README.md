@@ -49,14 +49,18 @@ Documentación técnica y práctica de **Rclone** en entornos Linux, cubriendo l
 ├── img/
 │   ├── 01_google_cloud_oauth_cliente.png
 │   ├── ...
-│   └── 13_dropbox_web_verificacion.png
+│   └── 32_systemd_timer_y_log.png
 └── docs/
-    ├── google-drive.md      # Cliente OAuth 2.0 propio, rclone config, reconnect y montaje FUSE
-    ├── dropbox.md           # Configuración de Dropbox, montaje FUSE y prueba de sincronización
-    └── backup-servidor.md   # Extra: backups diarios (Restic + Rclone) en servidor NAS y recuperación OAuth
+    ├── google-drive.md                        # Cliente OAuth 2.0 propio, rclone config, reconnect y montaje FUSE
+    ├── dropbox.md                             # Configuración de Dropbox, montaje FUSE y prueba de sincronización
+    ├── sincronizacion-y-limites.md            # RA4 P1–P3: cifrado rclone.conf, copy/check/sync/bisync, bwlimit y transfers
+    ├── cifrado-publicacion-automatizacion.md  # RA4 P4–P6: crypt seguro, serve HTTP/WebDAV/HTTPS, Web GUI y systemd timer
+    └── backup-servidor.md                     # Extra: backups diarios (Restic + Rclone) en servidor NAS y recuperación OAuth
 ```
 
 ### Guías detalladas
 1. **[Configuración y montaje con Google Drive](docs/google-drive.md)** — Creación de credenciales OAuth 2.0 propias en Google Cloud, configuración del remoto `david-rclone`, reconexión de tokens y montaje en Linux.
 2. **[Configuración y montaje con Dropbox](docs/dropbox.md)** — Alta del remoto `dropbox`, flujo OAuth 2.0, montaje simultáneo en `~/Escritorio/rclone-dropbox` y verificación en la web.
-3. **[Extra · Backups diarios en servidor NAS (Rclone + Restic)](docs/backup-servidor.md)** — Caso real en producción: automatización diaria con `cron`, diagnóstico del error de caducidad `invalid_grant`, recuperación vía túnel SSH en servidor *headless* y verificación de restauración con SHA-256.
+3. **[Sincronización, control de riesgos y límites de uso (RA4 · P1–P3)](docs/sincronizacion-y-limites.md)** — Protección de `rclone.conf` con contraseña, `copy`, `check`, `sync --dry-run -v`, `--backup-dir`, `bisync`, límites `--bwlimit` (512k / 2M / horario docente) y comparativa `--transfers 1` vs `8`.
+4. **[Cifrado en la nube, publicación web y automatización (RA4 · P4–P6)](docs/cifrado-publicacion-automatizacion.md)** — Remoto `crypt` (`seguro`), `serve http`, `serve webdav`, `rcd --rc-web-gui`, HTTPS TLS 1.3 con CA propia del RA3 y automatización diaria con `systemd timer` + `--log-file`.
+5. **[Extra · Backups diarios en servidor NAS (Rclone + Restic)](docs/backup-servidor.md)** — Caso real en producción: automatización diaria con `cron`, diagnóstico del error de caducidad `invalid_grant`, recuperación vía túnel SSH en servidor *headless* y verificación de restauración con SHA-256.

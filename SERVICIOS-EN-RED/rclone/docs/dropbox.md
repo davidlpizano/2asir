@@ -61,4 +61,4 @@ fusermount -u ~/Escritorio/rclone-dropbox
 
 ---
 
-[← Anterior: Google Drive](google-drive.md) | [Volver al README principal](../README.md) | [Siguiente: Extra · Backup en servidor →](backup-servidor.md)
+[← Anterior: Google Drive](google-drive.md) | [Volver al README principal](../README.md) | [Siguiente: Sincronización y límites →](sincronizacion-y-limites.md)
